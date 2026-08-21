@@ -80,10 +80,19 @@ h1 {
   max-width: 900px;
   margin-bottom: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(42px, 6vw, 78px);
+  font-size: clamp(40px, 5.1vw, 68px);
   font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 0.97;
+}
+
+.title-flag {
+  display: inline-block;
+  margin-left: 0.22em;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.58em;
+  letter-spacing: 0;
+  vertical-align: 0.08em;
 }
 
 .reset-button {
@@ -136,6 +145,25 @@ h1 {
   color: white;
 }
 
+.scale-toggle {
+  min-width: 58px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 254, 250, 0.82);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.scale-toggle.is-active {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+
 .action-strip {
   position: relative;
   z-index: 10;
@@ -145,6 +173,10 @@ h1 {
   border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.action-strip--bottom {
+  margin-top: 20px;
 }
 
 .action-buttons {
@@ -319,7 +351,7 @@ h1 {
 }
 
 .flow-stage {
-  margin-top: 24px;
+  margin-top: 0;
 }
 
 .site-signature {
@@ -645,7 +677,7 @@ h1 {
 @media (max-width: 760px) {
   .site-shell { width: min(100% - 24px, 620px); padding: 28px 0 42px; }
   .hero { align-items: flex-start; gap: 18px; }
-  .header-controls { align-items: flex-end; flex-direction: column-reverse; }
+  .header-controls { flex-wrap: wrap; justify-content: flex-end; }
   .action-buttons { grid-template-columns: 1fr; }
   .action-button { min-height: 61px; }
   .sector-grid { display: block; }
@@ -654,7 +686,9 @@ h1 {
 }
 
 @media (max-width: 420px) {
-  h1 { font-size: 42px; }
+  h1 { font-size: 38px; }
+  .hero { align-items: flex-start; flex-direction: column; }
+  .header-controls { justify-content: flex-start; }
   .action-strip,
   .sector-card { padding: 18px; }
   .split-balance .balance-sheet + .balance-sheet { margin-left: 7px; padding-left: 7px; }
@@ -679,42 +713,16 @@ h1 {
 <body>
   <main class="site-shell">
     <header class="hero">
-      <div><h1 data-i18n="title">státní peníze</h1></div>
+      <div><h1><span data-i18n="title">státní peníze</span><span class="title-flag" id="title-flag" aria-hidden="true">🇨🇿</span></h1></div>
       <div class="header-controls">
         <div class="language-switch" role="group" aria-label="Jazyk / Language">
           <button class="is-active" data-language="cz" aria-pressed="true" type="button">CZ</button>
           <button data-language="en" aria-pressed="false" type="button">EN</button>
         </div>
+        <button class="scale-toggle" id="scale-toggle" data-i18n="scaleToggle" data-i18n-aria="scaleAria" aria-label="Přepnout částky na miliardy" aria-pressed="false" type="button">1/mld.</button>
         <button class="reset-button" id="reset" data-i18n="reset" type="button">Reset</button>
       </div>
     </header>
-
-    <section class="action-strip" data-i18n-aria="governmentOperations" aria-label="Operace vlády">
-      <div class="action-buttons">
-        <div class="action-control">
-          <button class="action-button action-button--spend" id="spend" type="button">
-            <span class="button-symbol" aria-hidden="true">＋</span>
-            <span><small data-i18n="fiscalSpending">Fiskální výdaj</small><span data-i18n="spend">Utratit 100 Kč</span></span>
-          </button>
-          <button class="action-help-button" data-i18n-aria="spendingImpact" type="button" aria-label="Dopad vládního výdaje" aria-controls="tooltip-spend" aria-expanded="false">?</button>
-          <p class="action-tooltip" id="tooltip-spend" data-i18n="spendingTooltip" role="tooltip">Bankám přibude 100 Kč rezerv a lidem či firmám 100 Kč na bankovní účet.</p>
-        </div>
-
-        <div class="action-control">
-          <button class="action-button action-button--tax" id="tax" type="button">
-            <span class="button-symbol" aria-hidden="true">−</span>
-            <span><small data-i18n="moneyWithdrawal">Stažení peněz</small><span data-i18n="tax">Zdanit 100 Kč</span></span>
-          </button>
-          <button class="action-help-button" data-i18n-aria="taxImpact" type="button" aria-label="Dopad zdanění" aria-controls="tooltip-tax" aria-expanded="false">?</button>
-          <p class="action-tooltip" id="tooltip-tax" data-i18n="taxTooltip" role="tooltip">Z účtů lidí či firem zmizí 100 Kč a rezervy bank se o stejnou částku sníží.</p>
-        </div>
-
-      </div>
-    </section>
-
-    <div class="error-message" id="error-message" role="alert" aria-live="assertive">
-      <span aria-hidden="true">!</span><span id="error-text">Bez chyby</span>
-    </div>
 
     <section class="flow-stage flow-stage--idle" id="flow-stage" data-i18n-aria="sectorBalances" aria-label="Rozvahy sektorů">
       <div class="sector-grid">
@@ -779,6 +787,32 @@ h1 {
       </div>
     </section>
     <footer class="site-signature"><a href="https://x.com/mmt_cz" target="_blank" rel="noreferrer">@mmt_cz</a></footer>
+
+    <section class="action-strip action-strip--bottom" data-i18n-aria="governmentOperations" aria-label="Operace vlády">
+      <div class="action-buttons">
+        <div class="action-control">
+          <button class="action-button action-button--spend" id="spend" type="button">
+            <span class="button-symbol" aria-hidden="true">＋</span>
+            <span><small data-i18n="fiscalSpending">Fiskální výdaj</small><span data-i18n="spend">Utratit 100 Kč</span></span>
+          </button>
+          <button class="action-help-button" data-i18n-aria="spendingImpact" type="button" aria-label="Dopad vládního výdaje" aria-controls="tooltip-spend" aria-expanded="false">?</button>
+          <p class="action-tooltip" id="tooltip-spend" data-i18n="spendingTooltip" role="tooltip">Bankám přibude 100 Kč rezerv a lidem či firmám 100 Kč na bankovní účet.</p>
+        </div>
+
+        <div class="action-control">
+          <button class="action-button action-button--tax" id="tax" type="button">
+            <span class="button-symbol" aria-hidden="true">−</span>
+            <span><small data-i18n="moneyWithdrawal">Stažení peněz</small><span data-i18n="tax">Zdanit 100 Kč</span></span>
+          </button>
+          <button class="action-help-button" data-i18n-aria="taxImpact" type="button" aria-label="Dopad zdanění" aria-controls="tooltip-tax" aria-expanded="false">?</button>
+          <p class="action-tooltip" id="tooltip-tax" data-i18n="taxTooltip" role="tooltip">Z účtů lidí či firem zmizí 100 Kč a rezervy bank se o stejnou částku sníží.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="error-message" id="error-message" role="alert" aria-live="assertive">
+      <span aria-hidden="true">!</span><span id="error-text">Bez chyby</span>
+    </div>
   </main>
 
   <script>
@@ -789,17 +823,20 @@ h1 {
       const TRANSLATIONS = {
         cz: {
           title: "státní peníze",
+          flag: "🇨🇿",
           description: "Interaktivní účetní simulace státních výdajů, daní a dluhopisů.",
           reset: "Reset",
+          scaleToggle: "1/mld.",
+          scaleAria: "Přepnout částky na miliardy",
           governmentOperations: "Operace vlády",
           fiscalSpending: "Fiskální výdaj",
-          spend: "Utratit 100 Kč",
+          spend: "Utratit {amount}",
           spendingImpact: "Dopad vládního výdaje",
-          spendingTooltip: "Bankám přibude 100 Kč rezerv a lidem či firmám 100 Kč na bankovní účet.",
+          spendingTooltip: "Bankám přibude {amount} rezerv a lidem či firmám {amount} na bankovní účet.",
           moneyWithdrawal: "Stažení peněz",
-          tax: "Zdanit 100 Kč",
+          tax: "Zdanit {amount}",
           taxImpact: "Dopad zdanění",
-          taxTooltip: "Z účtů lidí či firem zmizí 100 Kč a rezervy bank se o stejnou částku sníží.",
+          taxTooltip: "Z účtů lidí či firem zmizí {amount} a rezervy bank se o stejnou částku sníží.",
           noError: "Bez chyby",
           sectorBalances: "Rozvahy sektorů",
           government: "Vláda + ČNB",
@@ -822,25 +859,28 @@ h1 {
           peopleAndCompanies: "Lidé a firmy",
           savings: "úspory",
           errors: {
-            taxDeposits: "Nelze vybrat daň: soukromý sektor nemá na účtu alespoň 100 Kč.",
-            taxReserves: "Daň nelze vypořádat: banky nemají alespoň 100 Kč rezerv.",
-            issueReserves: "Banka nemá 100 Kč rezerv, za které by dluhopis koupila.",
-            redeemBonds: "Banky nemají dluhopis za 100 Kč, který by mohla vláda odkoupit.",
+            taxDeposits: "Nelze vybrat daň: soukromý sektor nemá na účtu alespoň {amount}.",
+            taxReserves: "Daň nelze vypořádat: banky nemají alespoň {amount} rezerv.",
+            issueReserves: "Banka nemá {amount} rezerv, za které by dluhopis koupila.",
+            redeemBonds: "Banky nemají dluhopis za {amount}, který by mohla vláda odkoupit.",
           },
         },
         en: {
           title: "fiat money",
+          flag: "🇺🇸",
           description: "An interactive balance-sheet simulation of government spending, taxation, and bonds.",
           reset: "Reset",
+          scaleToggle: "1/bil.",
+          scaleAria: "Show amounts in billions",
           governmentOperations: "Government operations",
           fiscalSpending: "Fiscal spending",
-          spend: "Spend $100",
+          spend: "Spend {amount}",
           spendingImpact: "Impact of government spending",
-          spendingTooltip: "Banks receive $100 in reserves, while people or companies receive $100 in their bank accounts.",
+          spendingTooltip: "Banks receive {amount} in reserves, while people or companies receive {amount} in their bank accounts.",
           moneyWithdrawal: "Money withdrawal",
-          tax: "Tax $100",
+          tax: "Tax {amount}",
           taxImpact: "Impact of taxation",
-          taxTooltip: "$100 disappears from people’s or companies’ accounts, and bank reserves fall by the same amount.",
+          taxTooltip: "{amount} disappears from people’s or companies’ accounts, and bank reserves fall by the same amount.",
           noError: "No error",
           sectorBalances: "Sector balance sheets",
           government: "Government + FED",
@@ -863,10 +903,10 @@ h1 {
           peopleAndCompanies: "People and companies",
           savings: "savings",
           errors: {
-            taxDeposits: "The tax cannot be collected: the private sector has less than $100 in its accounts.",
-            taxReserves: "The tax cannot be settled: banks have less than $100 in reserves.",
-            issueReserves: "The bank does not have $100 in reserves to buy the bond.",
-            redeemBonds: "Banks do not hold a $100 bond for the government to buy back.",
+            taxDeposits: "The tax cannot be collected: the private sector has less than {amount} in its accounts.",
+            taxReserves: "The tax cannot be settled: banks have less than {amount} in reserves.",
+            issueReserves: "The bank does not have {amount} in reserves to buy the bond.",
+            redeemBonds: "Banks do not hold a {amount} bond for the government to buy back.",
           },
         },
       };
@@ -879,6 +919,7 @@ h1 {
 
       let state = { ...INITIAL_STATE };
       let language = "cz";
+      let billions = false;
       let errorKey = null;
       let pulseTimer = null;
 
@@ -933,8 +974,12 @@ h1 {
 
       function formatMoney(value) {
         return language === "cz"
-          ? `${numberFormatters.cz.format(value)} Kč`
-          : `$${numberFormatters.en.format(value)}`;
+          ? `${numberFormatters.cz.format(value)}${billions ? " mld." : ""} Kč`
+          : `$${numberFormatters.en.format(value)}${billions ? " bil." : ""}`;
+      }
+
+      function withAmount(text) {
+        return text.replaceAll("{amount}", formatMoney(STEP));
       }
 
       function signedMoney(value) {
@@ -944,7 +989,7 @@ h1 {
 
       function showError(key) {
         errorKey = key;
-        elements.errorText.textContent = key ? TRANSLATIONS[language].errors[key] : TRANSLATIONS[language].noError;
+        elements.errorText.textContent = key ? withAmount(TRANSLATIONS[language].errors[key]) : TRANSLATIONS[language].noError;
         elements.errorMessage.classList.toggle("error-message--visible", Boolean(key));
       }
 
@@ -954,7 +999,7 @@ h1 {
         document.title = copy.title;
         document.querySelector('meta[name="description"]').setAttribute("content", copy.description);
         document.querySelectorAll("[data-i18n]").forEach((element) => {
-          element.textContent = copy[element.dataset.i18n];
+          element.textContent = withAmount(copy[element.dataset.i18n]);
         });
         document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
           element.setAttribute("aria-label", copy[element.dataset.i18nAria]);
@@ -964,6 +1009,9 @@ h1 {
           button.classList.toggle("is-active", isActive);
           button.setAttribute("aria-pressed", String(isActive));
         });
+        document.getElementById("title-flag").textContent = copy.flag;
+        document.getElementById("scale-toggle").classList.toggle("is-active", billions);
+        document.getElementById("scale-toggle").setAttribute("aria-pressed", String(billions));
         showError(errorKey);
         render();
       }
@@ -1067,6 +1115,11 @@ h1 {
           closeTooltips();
           renderLanguage();
         });
+      });
+
+      document.getElementById("scale-toggle").addEventListener("click", () => {
+        billions = !billions;
+        renderLanguage();
       });
 
       renderLanguage();
